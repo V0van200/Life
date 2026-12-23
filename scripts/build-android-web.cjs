@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs');
+const {version}=require('../package.json');
+const [major,minor,patch]=version.split('.').map(Number);
+const versionCode=major*1000000+minor*1000+patch;
+if(!Number.isSafeInteger(versionCode)||minor>999||patch>999)throw Error('Invalid version');
+fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');
+fs.writeFileSync('www/index.html','<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nedogon</title><body><h1>Nedogon</h1><a href="https://bot.nedogon-polya.ru/modbot/mini/native/">Открыть приложение</a></body></html>');
+fs.writeFileSync('www/app-version.json',JSON.stringify({version,versionCode}));
+let gradle=fs.readFileSync('android/app/build.gradle','utf8');
+gradle=gradle.replace(/versionCode \d+/, 'versionCode '+versionCode).replace(/versionName "[^"]+"/,'versionName "'+version+'"');
+fs.writeFileSync('android/app/build.gradle',gradle);
+console.log('Nedogon Android '+version+' prepared.');
