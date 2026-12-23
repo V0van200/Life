@@ -32,12 +32,12 @@ jobs:
         run: node -e 'if(process.env.GITHUB_REF_NAME !== "android-v" + require("./package.json").version) process.exit(1)'
       - run: cd android && ./gradlew assembleRelease --no-daemon
       - name: Sign release with permanent key
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/android-app'
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           LIFE_KEYSTORE_BASE64: ${{ secrets.LIFE_KEYSTORE_BASE64 }}
           LIFE_STORE_PASSWORD: ${{ secrets.LIFE_STORE_PASSWORD }}
           LIFE_KEY_PASSWORD: ${{ secrets.LIFE_KEY_PASSWORD }}
-          LIFE_KEY_ALIAS: life
+          LIFE_KEY_ALIAS: nedogon
         run: |
           test -n "$LIFE_KEYSTORE_BASE64" || { echo 'Configure Life signing secrets before publishing'; exit 1; }
           printf '%s' "$LIFE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/life-release.jks"
@@ -52,7 +52,7 @@ jobs:
             release/*.apk
             release/*.sha256
       - name: Publish signed APK
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/android-app'
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,7 +60,7 @@ jobs:
           tag="android-v$version"
           gh release create "$tag" release/*.apk release/*.sha256 --title "Nedogon $version" --generate-notes --target "$GITHUB_SHA"
       - name: Update in-app channel
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/android-app'
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/publish-update.cjs
